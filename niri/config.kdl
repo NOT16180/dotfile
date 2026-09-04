@@ -1,0 +1,864 @@
+// ============================================================================
+// NIRI CONFIG
+// Visual style inspired by previous Hyprland configuration.
+// Native Niri workflow.
+// ============================================================================
+
+
+// ============================================================================
+// ENVIRONMENT
+// ============================================================================
+
+environment {
+    XCURSOR_SIZE "24"
+
+    HYPRCURSOR_SIZE "24"
+    HYPRCURSOR_THEME "Marathon-bold"
+
+    RADV_PERFTEST "gpl,nggc"
+    DXVK_ASYNC "1"
+    mesa_glthread "true"
+    AMD_VULKAN_ICD "RADV"
+}
+
+
+// ============================================================================
+// CURSOR
+// ============================================================================
+
+cursor {
+    xcursor-theme "Marathon-bold"
+    xcursor-size 24
+}
+
+
+// ============================================================================
+// LAYOUT
+// ============================================================================
+
+layout {
+    // Niri uses a single gap value.
+
+    gaps 7
+
+    // Native Niri scrolling layout.
+    center-focused-column "never"
+
+    // Keep a single column centered.
+    always-center-single-column
+
+    // New columns start at 50% width.
+    default-column-width {
+        proportion 0.5
+    }
+
+    // Width presets.
+    preset-column-widths {
+        proportion 0.333333
+        proportion 0.5
+        proportion 0.666667
+        proportion 1.0
+    }
+
+    // Height presets.
+    preset-window-heights {
+        proportion 0.333333
+        proportion 0.5
+        proportion 0.666667
+        proportion 1.0
+    }
+
+
+    // ------------------------------------------------------------------------
+    // FOCUS RING
+    // ------------------------------------------------------------------------
+
+    focus-ring {
+        width 2
+
+        active-color "#ebdbde"
+        inactive-color "#ebdbde"
+    }
+
+
+    // ------------------------------------------------------------------------
+    // BORDER
+    // ------------------------------------------------------------------------
+
+    border {
+        off
+    }
+
+
+    // ------------------------------------------------------------------------
+    // SHADOW
+    // ------------------------------------------------------------------------
+
+    shadow {
+        off
+    }
+
+
+    // ------------------------------------------------------------------------
+    // BACKGROUND
+    // ------------------------------------------------------------------------
+
+    background-color "#212121"
+}
+
+
+// ============================================================================
+// WINDOW RULES
+// ============================================================================
+
+// No rounded corners.
+window-rule {
+    geometry-corner-radius 0
+    clip-to-geometry true
+}
+
+
+// Keep normal windows tiled.
+window-rule {
+    open-floating false
+}
+
+
+// ============================================================================
+// BTM
+// ============================================================================
+//
+// If app-id differs, use:
+//
+//     niri msg pick-window
+//
+// ============================================================================
+
+window-rule {
+    match app-id="^btm$"
+
+    open-on-workspace "6"
+    open-floating false
+}
+
+
+// ============================================================================
+// INPUT
+// ============================================================================
+
+input {
+    keyboard {
+        xkb {
+            layout "fr"
+        }
+
+        numlock
+    }
+
+    touchpad {
+        natural-scroll
+    }
+}
+
+
+// ============================================================================
+// CLIENT-SIDE DECORATIONS
+// ============================================================================
+
+prefer-no-csd
+
+
+// ============================================================================
+// ANIMATIONS
+// ============================================================================
+
+animations {
+
+    workspace-switch {
+        spring damping-ratio=1.0 stiffness=1000 epsilon=0.0001
+    }
+
+    horizontal-view-movement {
+        spring damping-ratio=1.0 stiffness=800 epsilon=0.0001
+    }
+
+    window-movement {
+        spring damping-ratio=1.0 stiffness=900 epsilon=0.0001
+    }
+
+    window-resize {
+        spring damping-ratio=1.0 stiffness=900 epsilon=0.0001
+    }
+
+    window-open {
+        duration-ms 150
+        curve "ease-out-expo"
+    }
+
+    window-close {
+        duration-ms 150
+        curve "ease-out-quad"
+    }
+
+    overview-open-close {
+        spring damping-ratio=1.0 stiffness=900 epsilon=0.0001
+    }
+
+    screenshot-ui-open {
+        duration-ms 150
+        curve "ease-out-expo"
+    }
+
+    config-notification-open-close {
+        spring damping-ratio=1.0 stiffness=1000 epsilon=0.0001
+    }
+
+    exit-confirmation-open-close {
+        spring damping-ratio=1.0 stiffness=700 epsilon=0.0001
+    }
+
+    recent-windows-close {
+        spring damping-ratio=1.0 stiffness=900 epsilon=0.0001
+    }
+}
+
+
+// ============================================================================
+// OVERVIEW
+// ============================================================================
+
+overview {
+    backdrop-color "#000000"
+}
+
+
+// ============================================================================
+// SCREENSHOTS
+// ============================================================================
+
+screenshot-path "~/Pictures/Screenshots/Screenshot from %Y-%m-%d %H-%M-%S.png"
+
+
+// ============================================================================
+// AUTOSTART
+// ============================================================================
+
+spawn-at-startup "hyprpolkitagent"
+
+spawn-at-startup "wl-clipboard-history" "-t"
+spawn-at-startup "hyprlock"
+
+spawn-sh-at-startup "wl-paste --type text --watch cliphist store"
+spawn-sh-at-startup "wl-paste --type image --watch cliphist store"
+
+spawn-sh-at-startup "xrdb -merge ~/.Xresources"
+
+spawn-at-startup "waybar"
+spawn-at-startup "hyprpaper"
+
+spawn-at-startup "blueman-applet"
+spawn-at-startup "nm-applet"
+
+spawn-at-startup "nmcli" "radio" "wifi" "on"
+
+spawn-at-startup "hyprsunset"
+spawn-at-startup "hypridle"
+
+spawn-at-startup "thunar" "--daemon"
+
+spawn-at-startup "dunst"
+
+spawn-at-startup "btm" "--theme" "gruvbox"
+
+spawn-sh-at-startup "gsettings set org.gnome.desktop.interface icon-theme 'Delight2'"
+spawn-sh-at-startup "gsettings set org.gnome.desktop.interface gtk-theme 'Dodge'"
+
+spawn-sh-at-startup "dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP"
+spawn-sh-at-startup "systemctl --user import-environment WAYLAND_DISPLAY XDG_CURRENT_DESKTOP"
+
+
+// ============================================================================
+// KEYBINDS
+// ============================================================================
+
+binds {
+
+    // ========================================================================
+    // APPLICATIONS
+    // ========================================================================
+
+    // Terminal
+    Mod+T {
+        spawn "kitty";
+    }
+
+
+    // Neovim
+    Mod+E {
+        spawn "kitty" "nvim";
+    }
+
+
+    // Browser
+    Mod+F {
+        spawn "zen-browser";
+    }
+
+
+    // Lock
+    Mod+Shift+F {
+        spawn "hyprlock";
+    }
+
+
+    // Application launcher
+    Mod+X {
+        spawn "wofi" "--show" "drun";
+    }
+
+
+    // iCloud
+    Mod+W {
+        spawn "chromium" "https://www.icloud.com/";
+    }
+
+
+    // Spotify
+    Mod+S {
+        spawn "spotify";
+    }
+
+
+    // Apple Music
+    Mod+Shift+S {
+        spawn-sh "chromium --ozone-platform=wayland --enable-features=UseOzonePlatform,VaapiVideoDecodeLinuxGL,Vulkan --disable-features=WaylandWpColorManagerV1 --use-gl=desktop --ignore-gpu-blocklist --app=https://music.apple.com";
+    }
+
+
+    // Discord
+    Mod+D {
+        spawn "vesktop";
+    }
+
+
+    // Restart Waybar
+    Mod+Shift+W {
+        spawn-sh "killall waybar; waybar";
+    }
+
+
+    // Yazi
+    Mod+Y {
+        spawn "kitty" "yazi";
+    }
+
+
+    // Bluetui
+    Mod+U {
+        spawn "kitty" "bluetui";
+    }
+
+
+    // ========================================================================
+    // WINDOW MANAGEMENT
+    // ========================================================================
+
+    // Close window
+    Mod+Q {
+        close-window;
+    }
+
+
+    // Toggle floating / tiling
+    Mod+V {
+        toggle-window-floating;
+    }
+
+
+    // Switch focus between floating and tiling
+    Mod+Shift+V {
+        switch-focus-between-floating-and-tiling;
+    }
+
+
+    // ========================================================================
+    // NIRI NAVIGATION
+    // ========================================================================
+
+    // ------------------------------------------------------------------------
+    // LEFT / RIGHT = COLUMNS
+    // ------------------------------------------------------------------------
+
+    Mod+Left {
+        focus-column-left;
+    }
+
+    Mod+Right {
+        focus-column-right;
+    }
+
+
+    // ------------------------------------------------------------------------
+    // J / K = WINDOWS INSIDE CURRENT COLUMN
+    // ------------------------------------------------------------------------
+
+    Mod+J {
+        focus-window-down;
+    }
+
+    Mod+K {
+        focus-window-up;
+    }
+
+
+    // ------------------------------------------------------------------------
+    // UP / DOWN = WORKSPACES
+    // ------------------------------------------------------------------------
+
+    Mod+Up {
+        focus-workspace-up;
+    }
+
+    Mod+Down {
+        focus-workspace-down;
+    }
+
+
+    // ------------------------------------------------------------------------
+    // ESC = RETURN TO PREVIOUS WINDOW / FOCUS
+    // ------------------------------------------------------------------------
+
+    Mod+Escape {
+        switch-focus-between-floating-and-tiling;
+    }
+
+
+    // ========================================================================
+    // MOVE WINDOWS / COLUMNS
+    // ========================================================================
+
+    // Move column left/right.
+    Mod+Shift+Left {
+        move-column-left;
+    }
+
+    Mod+Shift+Right {
+        move-column-right;
+    }
+
+
+    // Move window inside current column.
+    Mod+Shift+J {
+        move-window-down;
+    }
+
+    Mod+Shift+K {
+        move-window-up;
+    }
+
+
+    // ========================================================================
+    // COLUMN WIDTH
+    // ========================================================================
+
+    Mod+R {
+        switch-preset-column-width-back;
+    }
+
+    Mod+Shift+R {
+        switch-preset-column-width;
+    }
+
+
+    Mod+Ctrl+Left {
+        set-column-width "-30";
+    }
+
+    Mod+Ctrl+Right {
+        set-column-width "+30";
+    }
+
+
+    // ========================================================================
+    // WINDOW HEIGHT
+    // ========================================================================
+
+    Mod+Ctrl+J {
+        set-window-height "-30";
+    }
+
+    Mod+Ctrl+K {
+        set-window-height "+30";
+    }
+
+
+    // ========================================================================
+    // COLUMN OPERATIONS
+    // ========================================================================
+
+    // Consume / expel left.
+    Mod+Shift+U {
+        consume-or-expel-window-left;
+    }
+
+
+    // Consume / expel right.
+    Mod+I {
+        consume-or-expel-window-right;
+    }
+
+
+    // Expel current window from column.
+    Mod+Shift+I {
+        expel-window-from-column;
+    }
+
+
+    // Swap left.
+    Mod+O {
+        swap-window-left;
+    }
+
+
+    // Swap right.
+    Mod+Shift+O {
+        swap-window-right;
+    }
+
+
+    // Move column to first position.
+    Mod+BracketLeft {
+        move-column-to-first;
+    }
+
+
+    // Move column to last position.
+    Mod+BracketRight {
+        move-column-to-last;
+    }
+
+
+    // Tabbed display.
+    Mod+Semicolon {
+        toggle-column-tabbed-display;
+    }
+
+
+    // Reset window height.
+    Mod+Shift+Semicolon {
+        reset-window-height;
+    }
+
+
+    // ========================================================================
+    // MAXIMIZE / FULLSCREEN
+    // ========================================================================
+
+    // Maximize current column.
+    Mod+A {
+        maximize-column;
+    }
+
+
+    // Fullscreen current window.
+    Mod+Shift+A {
+        fullscreen-window;
+    }
+
+
+    // ========================================================================
+    // WORKSPACES
+    // ========================================================================
+
+    // Workspace below / above.
+    Mod+B {
+        focus-workspace-down;
+    }
+
+    Mod+N {
+        focus-workspace-up;
+    }
+
+
+    // Move column to workspace.
+    Mod+Shift+B {
+        move-column-to-workspace-down;
+    }
+
+    Mod+Shift+N {
+        move-column-to-workspace-up;
+    }
+
+
+    // ========================================================================
+    // MOVE WINDOW TO WORKSPACE
+    // ========================================================================
+
+    // Window -> workspace below.
+    Mod+G {
+        move-window-to-workspace-down;
+    }
+
+
+    // Window -> workspace above.
+    Mod+H {
+        move-window-to-workspace-up;
+    }
+
+
+    // ========================================================================
+    // WORKSPACE MANAGEMENT
+    // ========================================================================
+
+    Mod+Ctrl+B {
+        move-workspace-down;
+    }
+
+    Mod+Ctrl+N {
+        move-workspace-up;
+    }
+
+
+    // ========================================================================
+    // WORKSPACES 1 -> 10
+    // ========================================================================
+
+    Mod+1 {
+        focus-workspace 1;
+    }
+
+    Mod+2 {
+        focus-workspace 2;
+    }
+
+    Mod+3 {
+        focus-workspace 3;
+    }
+
+    Mod+4 {
+        focus-workspace 4;
+    }
+
+    Mod+5 {
+        focus-workspace 5;
+    }
+
+    Mod+6 {
+        focus-workspace 6;
+    }
+
+    Mod+7 {
+        focus-workspace 7;
+    }
+
+    Mod+8 {
+        focus-workspace 8;
+    }
+
+    Mod+9 {
+        focus-workspace 9;
+    }
+
+    Mod+0 {
+        focus-workspace 10;
+    }
+
+
+    // ========================================================================
+    // MOVE WINDOW TO WORKSPACES 1 -> 10
+    // ========================================================================
+
+    Mod+Shift+1 {
+        move-window-to-workspace 1;
+    }
+
+    Mod+Shift+2 {
+        move-window-to-workspace 2;
+    }
+
+    Mod+Shift+3 {
+        move-window-to-workspace 3;
+    }
+
+    Mod+Shift+4 {
+        move-window-to-workspace 4;
+    }
+
+    Mod+Shift+5 {
+        move-window-to-workspace 5;
+    }
+
+    Mod+Shift+6 {
+        move-window-to-workspace 6;
+    }
+
+    Mod+Shift+7 {
+        move-window-to-workspace 7;
+    }
+
+    Mod+Shift+8 {
+        move-window-to-workspace 8;
+    }
+
+    Mod+Shift+9 {
+        move-window-to-workspace 9;
+    }
+
+    Mod+Shift+0 {
+        move-window-to-workspace 10;
+    }
+
+
+    // ========================================================================
+    // MAGIC WORKSPACE
+    // ========================================================================
+
+    Mod+Z {
+        focus-workspace "magic";
+    }
+
+    Mod+Shift+Z {
+        move-window-to-workspace "magic";
+    }
+
+
+    // ========================================================================
+    // WORKSPACE SCROLLING
+    // ========================================================================
+
+    Mod+WheelScrollDown cooldown-ms=150 {
+        focus-workspace-down;
+    }
+
+    Mod+WheelScrollUp cooldown-ms=150 {
+        focus-workspace-up;
+    }
+
+
+    // ========================================================================
+    // SCREENSHOTS
+    // ========================================================================
+
+    Mod+C {
+        screenshot-window;
+    }
+
+    Mod+Shift+C {
+        screenshot;
+    }
+
+    Print {
+        screenshot;
+    }
+
+    Alt+Print {
+        screenshot-window;
+    }
+
+    Ctrl+Print {
+        screenshot-screen;
+    }
+
+    Mod+Print {
+        screenshot-window write-to-disk=false;
+    }
+
+
+    // ========================================================================
+    // VOLUME
+    // ========================================================================
+
+    XF86AudioRaiseVolume allow-when-locked=true {
+        spawn "wpctl" "set-volume" "@DEFAULT_AUDIO_SINK@" "5%+";
+    }
+
+    XF86AudioLowerVolume allow-when-locked=true {
+        spawn "wpctl" "set-volume" "@DEFAULT_AUDIO_SINK@" "5%-";
+    }
+
+    XF86AudioMute allow-when-locked=true {
+        spawn "wpctl" "set-mute" "@DEFAULT_AUDIO_SINK@" "toggle";
+    }
+
+    XF86AudioMicMute allow-when-locked=true {
+        spawn "wpctl" "set-mute" "@DEFAULT_AUDIO_SOURCE@" "toggle";
+    }
+
+
+    // ========================================================================
+    // BRIGHTNESS
+    // ========================================================================
+
+    XF86MonBrightnessUp allow-when-locked=true {
+        spawn "brightnessctl" "s" "10%+";
+    }
+
+    XF86MonBrightnessDown allow-when-locked=true {
+        spawn "brightnessctl" "s" "10%-";
+    }
+
+
+    // ========================================================================
+    // MEDIA
+    // ========================================================================
+
+    XF86AudioNext allow-when-locked=true {
+        spawn "playerctl" "next";
+    }
+
+    XF86AudioPause allow-when-locked=true {
+        spawn "playerctl" "play-pause";
+    }
+
+    XF86AudioPlay allow-when-locked=true {
+        spawn "playerctl" "play-pause";
+    }
+
+    XF86AudioPrev allow-when-locked=true {
+        spawn "playerctl" "previous";
+    }
+
+
+    // ========================================================================
+    // EXIT
+    // ========================================================================
+
+    Mod+M {
+        quit;
+    }
+
+
+    // ========================================================================
+    // HOTKEY OVERLAY
+    // ========================================================================
+
+    Mod+Shift+Slash {
+        show-hotkey-overlay;
+    }
+}
+
+
+// ============================================================================
+// RECENT WINDOWS
+// ============================================================================
+
+recent-windows {
+    binds {
+        Mod+Tab {
+            next-window;
+        }
+
+        Mod+Shift+Tab {
+            previous-window;
+        }
+    }
+}
+
+
+// ============================================================================
+// HOTKEY OVERLAY
+// ============================================================================
+
+hotkey-overlay {
+    skip-at-startup
+}
