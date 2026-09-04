@@ -1,8 +1,8 @@
 return {
     {
         "stevearc/conform.nvim",
-        opts = {
-            formatters_by_ft = {
+        opts = function(_, opts)
+            opts.formatters_by_ft = vim.tbl_deep_extend("force", opts.formatters_by_ft or {}, {
                 python = { "isort", "black" },
                 javascript = { "prettier" },
                 javascriptreact = { "prettier" },
@@ -20,10 +20,11 @@ return {
                 cpp = { "clang-format" },
                 java = { "google-java-format" },
                 ocaml = { "ocamlformat" },
+                php = { "php_cs_fixer" },
                 yacc = {},
                 lex = {},
-            },
-            formatters = {
+            })
+            opts.formatters = vim.tbl_deep_extend("force", opts.formatters or {}, {
                 prettier = {
                     prepend_args = { "--tab-width", "4", "--use-tabs", "false" },
                 },
@@ -39,7 +40,10 @@ return {
                 ocamlformat = {
                     prepend_args = { "--indent=4" },
                 },
-            },
-        },
+                php_cs_fixer = {
+                    args = { "fix", "--config", os.getenv("HOME") .. "/.php-cs-fixer.dist.php", "$FILENAME" },
+                },
+            })
+        end,
     },
 }

@@ -1,11 +1,10 @@
 * {
     border: none;
-    font-family: Hack Nerd Font;
+    font-family: "Terminess Nerd Font", "Sarasa Mono J";
     font-weight: 800;
-    font-size: 13px;
+    font-size: 16px;
     min-height: 0;
 }
-
 #waybar {
     background: none;
     margin: 0px;

@@ -47,12 +47,12 @@
         "on-click": "activate",
         "format": "{icon}",
         "format-icons": {
-              "1": "󰟀",
-              "2": "󰐌",
-              "3": "󰺻",
-              "4": "󰓇",
-              "5": "󰭹",
-              "6": "󰚌",
+              "1": "+",
+              "2": "+",
+              "3": "+",
+              "4": "+",
+              "5": "+",
+              "6": "+",
               "urgent": "",
               "default": "󰐗",
               "magic": "󰓏"
@@ -68,7 +68,7 @@
         "sort-by-number": true
     },
     "custom/updates": {
-        "format": "󰚰 {}",
+        "format": "+ {}",
         "interval": 300,                     // every 5 min
         "exec": "i=$(checkupdates); echo \"$i\" |wc -l; echo \"$i\" |column -t |tr '\n' '\r'",       // # of updates and tooltip details
         "exec-if": "exit 0",                  // always run; consider advanced run conditions
@@ -95,8 +95,8 @@
         "format": "{icon}",
         "start-activated": false,
         "format-icons": {
-            "activated": " ",
-            "deactivated": " "
+            "activated": "|",
+            "deactivated": "-"
         }
     },
     "custom/weather" : {
@@ -135,7 +135,7 @@
     "pulseaudio": {
         "format": "{icon} {volume}%",
         "tooltip": false,
-        "format-muted": " Muted",
+        "format-muted": "- Muted",
         "on-click": "pamixer -t",
         "on-scroll-up": "pamixer -i 2",
         "on-scroll-down": "pamixer -d 2",
@@ -147,21 +147,22 @@
             "phone": "",
             "portable": "",
             "car": "",
-            "default": ["", "", ""]
+            "default": ["|", "||", "|||"]
+
         }
     },
 
     "custom/power": {
-        "format": "",
+        "format": "X",
         "tooltip": false,
         "on-click": "wlogout -b 3 --protocol layer-shell"
     },
    
     "pulseaudio#microphone": {
         "format": "{format_source}",
-        "format-source": " {volume}%",
+        "format-source": "| {volume}%",
         "tooltip": false,
-        "format-source-muted": " Muted",
+        "format-source-muted": "- Muted",
         "on-click": "pamixer --default-source -t",
         "on-scroll-up": "pamixer --default-source -i 2",
         "on-scroll-down": "pamixer --default-source -d 2",
@@ -180,8 +181,8 @@
         "on-scroll-up": "playerctl -p spotify volume 0.02+",
         "on-scroll-down": "playerctl -p spotify volume 0.02-",
         "format-icons": {
-            "Paused": " ",
-            "Playing": " "
+            "Paused": "> ",
+            "Playing": "|| "
         }
     },
 
@@ -190,15 +191,5 @@
         "exec": "~/.config/waybar/scripts/executable_Cava-internal.sh"
 	  },
 
-    "battery": {
-        "bat": "BAT0",
-        "interval": 1800,
-        "states": {
-                   "warning": 20,
-                   "critical": 10
-        },
-        "format": "{icon}",
-        "format-icons": ["", "", "", "", ""],
-        "max-length": 25
-    }
+
 }
