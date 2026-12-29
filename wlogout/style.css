@@ -10,7 +10,7 @@ button {
     border-radius: 0px;
     border-width: 2px;
     border-color: #ebdbb2;
-    background-color: rgba(40, 40, 40, 0.76);
+    background-color: #282828;
     margin: 2px;
     padding: 2px 6px;
     font-size: 0.85em;
@@ -21,8 +21,35 @@ button {
     min-width: unset;
     min-height: unset;
 }
+
+/* wlogout does not load PNGs by itself: each layout label needs a CSS image. */
+button#lock,
+button#logout,
+button#sleep,
+button#hibernate,
+button#power,
+button#restart {
+    background-repeat: no-repeat;
+    background-position: center 20%;
+    background-size: 96px 96px;
+}
+
+button#lock { background-image: url("/home/not/.config/wlogout/lock.png"); }
+button#logout { background-image: url("/home/not/.config/wlogout/logout.png"); }
+button#sleep { background-image: url("/home/not/.config/wlogout/sleep.png"); }
+button#hibernate { background-image: url("/home/not/.config/wlogout/power.png"); }
+button#power { background-image: url("/home/not/.config/wlogout/power.png"); }
+button#restart { background-image: url("/home/not/.config/wlogout/restart.png"); }
+
+button#lock:hover, button#lock:focus { background-image: url("/home/not/.config/wlogout/lock-hover.png"); }
+button#logout:hover, button#logout:focus { background-image: url("/home/not/.config/wlogout/logout-hover.png"); }
+button#sleep:hover, button#sleep:focus { background-image: url("/home/not/.config/wlogout/sleep-hover.png"); }
+button#hibernate:hover, button#hibernate:focus { background-image: url("/home/not/.config/wlogout/power-hover.png"); }
+button#power:hover, button#power:focus { background-image: url("/home/not/.config/wlogout/power-hover.png"); }
+button#restart:hover, button#restart:focus { background-image: url("/home/not/.config/wlogout/restart-hover.png"); }
+
 button:hover {
-    background-color: rgba(104, 157, 106, 0.92);
+    background-color: #689d6a;
     color: #282828;
 }
 button:focus {

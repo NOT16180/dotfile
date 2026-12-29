@@ -16,9 +16,10 @@ export PATH="$HOME/.config/emacs/bin:$PATH"
 export PATH="$HOME/.spicetify:$PATH"
 export PATH="$HOME/.local/bin:$PATH"
 export PATH="$HOME/.cargo/bin:$PATH"
-export NVIM_LISTEN_ADDRESS=/tmp/nvimsocket
 
 export ZSH="$HOME/.oh-my-zsh"
+
+export PATH=$PATH:~/go/bin
 
 # Theme
 ZSH_THEME="powerlevel10k/powerlevel10k"
@@ -108,8 +109,12 @@ export LANG=fr_FR.UTF-8
 export EDITOR='nvim'
 export VISUAL='nvim'
 
-# FZF Gruvbox theme (corrigé)
-export FZF_DEFAULT_OPTS="--color=fg:#ebdbb2,bg:#282828,hl:#d79921,fg+:#fbf1c7,bg+:#282828,hl+:#d79921,info:#b8bb26,prompt:#fe8019,spinner:#fb4934,header:#83a598"
+# FZF Gruvbox theme (suit ~/.config/gruvbox-mode)
+if [[ -r "$HOME/.config/gruvbox-mode" && "$(tr -d '[:space:]' < "$HOME/.config/gruvbox-mode")" == "light" ]]; then
+    export FZF_DEFAULT_OPTS="--color=fg:#3c3836,bg:#fbf1c7,hl:#b57614,fg+:#282828,bg+:#ebdbb2,hl+:#af3a03,info:#79740e,prompt:#af3a03,spinner:#9d0006,header:#076678"
+else
+    export FZF_DEFAULT_OPTS="--color=fg:#ebdbb2,bg:#282828,hl:#d79921,fg+:#fbf1c7,bg+:#3c3836,hl+:#fabd2f,info:#b8bb26,prompt:#fe8019,spinner:#fb4934,header:#83a598"
+fi
 
 # Compilation flags
 export ARCHFLAGS="-arch x86_64"
@@ -148,6 +153,7 @@ export __GL_SHADER_DISK_CACHE_PATH="$HOME/.cache/mesa"
 export mesa_glthread=true
 export OBS_VKCAPTURE=1
 export QT_QPA_PLATFORM=wayland
+export QT_STYLE_OVERRIDE=kvantum
 
 # =============================================
 # ALIASES
@@ -246,3 +252,9 @@ if [[ -r "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh" ]]
 fi
 
 
+
+
+# Added by Antigravity CLI installer
+export PATH="/home/not/.local/bin:$PATH"
+eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv zsh)"
+alias openbot-cli="node ~/.local/bin/openbot-cli.mjs"

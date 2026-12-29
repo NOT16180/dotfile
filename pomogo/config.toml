@@ -1,0 +1,46 @@
+# PomoGo configuration (~/.config/pomogo/config.toml)
+# Re-run `pomogo setup` any time to answer the questions again.
+
+# Focus rhythm, in minutes.
+work_duration = 50
+short_break_duration = 10
+long_break_duration = 20
+sessions_before_long_break = 3
+
+# Roll from focus into breaks and back without waiting for a key.
+autopilot = false
+
+# Focus time to aim for each day, in minutes (0 hides the goal).
+daily_goal_minutes = 180
+
+# Body reminders while you focus, in minutes of focus (0 turns one off).
+[wellness]
+eyes_minutes = 20
+water_minutes = 45
+stretch_minutes = 60
+
+# --- Everything below is optional ------------------------------------------
+# Looks: theme "auto" follows your Omarchy theme (tokyo-night elsewhere).
+# Run `pomogo themes` for all themes. Layouts: focus, classic, minimal,
+# centered, compact, retro, dashboard, monolith, tinybar, terminal-rice,
+# focus-stack, command-center.
+# theme = "auto"
+# layout = "focus"
+# effects = "none"      # stars, snow, rain, embers, scanline
+
+notifications_enabled = true
+sound_enabled = true
+pause_on_lock = true
+
+# Ask for a note when a deep focus block ends.
+prompt_for_notes = true
+
+# Commands to run when focus or a break starts.
+# on_work_start = "makoctl mode -a do-not-disturb"
+# on_break_start = "makoctl mode -r do-not-disturb"
+
+# Profiles: `pomogo start writing` applies these on top of the above.
+# [profiles.writing]
+# work_duration = 50
+# short_break_duration = 10
+# project = "Writing"

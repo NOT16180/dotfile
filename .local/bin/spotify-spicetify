@@ -1,0 +1,6 @@
+#!/bin/sh
+# Reapply Spicetify before launching Spotify; refresh the backup after updates.
+if ! spicetify apply; then
+    spicetify backup apply || exit 1
+fi
+exec /usr/bin/spotify "$@"

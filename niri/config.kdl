@@ -1,4 +1,4 @@
-// ============================================================================
+
 // NIRI CONFIG
 // Visual style inspired by previous Hyprland configuration.
 // Native Niri workflow.
@@ -14,6 +14,9 @@ environment {
 
     HYPRCURSOR_SIZE "24"
     HYPRCURSOR_THEME "Marathon-bold"
+
+    QT_QPA_PLATFORM "wayland"
+    QT_STYLE_OVERRIDE "kvantum"
 
     RADV_PERFTEST "gpl,nggc"
     DXVK_ASYNC "1"
@@ -39,7 +42,8 @@ cursor {
 layout {
     // Niri uses a single gap value.
 
-    gaps 7
+    gaps 10
+
 
     // Native Niri scrolling layout.
     center-focused-column "never"
@@ -76,8 +80,8 @@ layout {
     focus-ring {
         width 2
 
-        active-color "#ebdbde"
-        inactive-color "#ebdbde"
+        active-color "#ebdbb2"
+        inactive-color "#ebdbb2"
     }
 
 
@@ -103,7 +107,7 @@ layout {
     // BACKGROUND
     // ------------------------------------------------------------------------
 
-    background-color "#212121"
+    background-color "#282828"
 }
 
 
@@ -228,7 +232,7 @@ animations {
 // ============================================================================
 
 overview {
-    backdrop-color "#000000"
+    backdrop-color "#282828"
 }
 
 
@@ -244,7 +248,7 @@ screenshot-path "~/Pictures/Screenshots/Screenshot from %Y-%m-%d %H-%M-%S.png"
 // ============================================================================
 
 spawn-at-startup "hyprpolkitagent"
-
+spawn-at-startup "xwayland-satellite"
 spawn-at-startup "wl-clipboard-history" "-t"
 spawn-at-startup "hyprlock"
 
@@ -253,7 +257,8 @@ spawn-sh-at-startup "wl-paste --type image --watch cliphist store"
 
 spawn-sh-at-startup "xrdb -merge ~/.Xresources"
 
-spawn-at-startup "waybar"
+// Publish session variables before starting Waybar through systemd.
+spawn-sh-at-startup "dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP NIRI_SOCKET && systemctl --user import-environment WAYLAND_DISPLAY XDG_CURRENT_DESKTOP NIRI_SOCKET && systemctl --user start waybar.service"
 spawn-at-startup "hyprpaper"
 
 spawn-at-startup "blueman-applet"
@@ -261,7 +266,7 @@ spawn-at-startup "nm-applet"
 
 spawn-at-startup "nmcli" "radio" "wifi" "on"
 
-spawn-at-startup "hyprsunset"
+spawn-at-startup "gammastep" 
 spawn-at-startup "hypridle"
 
 spawn-at-startup "thunar" "--daemon"
@@ -273,8 +278,6 @@ spawn-at-startup "btm" "--theme" "gruvbox"
 spawn-sh-at-startup "gsettings set org.gnome.desktop.interface icon-theme 'Delight2'"
 spawn-sh-at-startup "gsettings set org.gnome.desktop.interface gtk-theme 'Dodge'"
 
-spawn-sh-at-startup "dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP"
-spawn-sh-at-startup "systemctl --user import-environment WAYLAND_DISPLAY XDG_CURRENT_DESKTOP"
 
 
 // ============================================================================
@@ -287,9 +290,9 @@ binds {
     // APPLICATIONS
     // ========================================================================
 
-    // Terminal
+    // Terminal (tmux main session)
     Mod+T {
-        spawn "kitty";
+        spawn "kitty" "tmux" "new-session" "-A" "-s" "main";
     }
 
 
@@ -323,9 +326,9 @@ binds {
     }
 
 
-    // Spotify
+    // Spotify (réapplique Spicetify avant chaque lancement)
     Mod+S {
-        spawn "spotify";
+        spawn "/home/not/.local/bin/spotify-spicetify";
     }
 
 
@@ -337,13 +340,13 @@ binds {
 
     // Discord
     Mod+D {
-        spawn "vesktop";
+        spawn "discord" "--ozone-platform=x11"
     }
 
 
-    // Restart Waybar
+    // Restart Waybar cleanly (also clears duplicate instances)
     Mod+Shift+W {
-        spawn-sh "killall waybar; waybar";
+        spawn "systemctl" "--user" "restart" "waybar.service";
     }
 
 
@@ -359,6 +362,24 @@ binds {
     }
 
 
+    // Hermes Desktop
+    Mod+H {
+        spawn "/home/not/.local/bin/hermes" "desktop" "--skip-build";
+    }
+
+
+    // Gruvbox dark/light toggle
+    Mod+Shift+G {
+        spawn "gruvbox-toggle";
+    }
+
+
+    // Obsidian
+    Mod+O {
+        spawn "obsidian";
+    }
+
+
     // ========================================================================
     // WINDOW MANAGEMENT
     // ========================================================================
@@ -366,6 +387,11 @@ binds {
     // Close window
     Mod+Q {
         close-window;
+    }
+
+    // Shut down the computer.
+    Mod+Ctrl+Q {
+        spawn "systemctl" "poweroff";
     }
 
 
@@ -425,11 +451,11 @@ binds {
 
 
     // ------------------------------------------------------------------------
-    // ESC = RETURN TO PREVIOUS WINDOW / FOCUS
+    // ESC = OVERVIEW (voir tous les workspaces)
     // ------------------------------------------------------------------------
 
     Mod+Escape {
-        switch-focus-between-floating-and-tiling;
+        toggle-overview;
     }
 
 
@@ -515,13 +541,13 @@ binds {
 
 
     // Swap left.
-    Mod+O {
+    Mod+P {
         swap-window-left;
     }
 
 
     // Swap right.
-    Mod+Shift+O {
+    Mod+Shift+P {
         swap-window-right;
     }
 
@@ -599,9 +625,12 @@ binds {
         move-window-to-workspace-down;
     }
 
+    // Move the focused window between workspaces with Mod+Shift+Up/Down.
+    Mod+Shift+Down {
+        move-window-to-workspace-down;
+    }
 
-    // Window -> workspace above.
-    Mod+H {
+    Mod+Shift+Up {
         move-window-to-workspace-up;
     }
 

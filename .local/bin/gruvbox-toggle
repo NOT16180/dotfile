@@ -1,0 +1,733 @@
+#!/usr/bin/env bash
+# gruvbox-toggle — Bascule entre Gruvbox Dark et Gruvbox Light
+# Usage: gruvbox-toggle [toggle|light|dark|status]
+# Composants gérés : Kitty, Ghostty, Waybar, Hyprpaper, Niri, Dunst, Fuzzel,
+#                    Wofi, Wlogout, Hyprlock, Neovim, Bat, Bottom, Yazi, GTK, Dolphin/Qt/Kvantum
+
+set -euo pipefail
+
+CONFIG_DIR="${HOME}/.config"
+STATE_FILE="${CONFIG_DIR}/gruvbox-mode"
+
+# ---- Lire l'état actuel ----
+current="dark"
+[[ -f "$STATE_FILE" ]] && current="$(tr -d '[:space:]' < "$STATE_FILE")"
+
+action="${1:-toggle}"
+case "$action" in
+    status)
+        echo "$current"
+        exit 0
+        ;;
+    light|dark)
+        target="$action"
+        ;;
+    toggle)
+        if [[ "$current" == "dark" ]]; then
+            target="light"
+        else
+            target="dark"
+        fi
+        ;;
+    *)
+        echo "Usage: $(basename "$0") [toggle|light|dark|status]" >&2
+        exit 1
+        ;;
+esac
+
+notify() {
+    notify-send -t 2000 "Gruvbox" "Mode $target activé" 2>/dev/null || true
+}
+
+# ================================================================
+# 1. KITTY — changer le fichier include + recharger les instances
+# ================================================================
+kitty_swap() {
+    local kitty_conf="${CONFIG_DIR}/kitty/kitty.conf"
+    [[ -f "$kitty_conf" ]] || return 0
+
+    if [[ "$target" == "light" ]]; then
+        sed -i -E 's#include \./kitty_themes/gruvbox_(dark|light)\.conf#include ./kitty_themes/gruvbox_light.conf#' "$kitty_conf"
+    else
+        sed -i -E 's#include \./kitty_themes/gruvbox_(dark|light)\.conf#include ./kitty_themes/gruvbox_dark.conf#' "$kitty_conf"
+    fi
+
+    # Recharger toutes les instances kitty en cours
+    if [[ -n "${XDG_RUNTIME_DIR:-}" ]]; then
+        for sock in "${XDG_RUNTIME_DIR}"/pomogo-kitty*; do
+            [[ -S "$sock" ]] && kitty @ --to "unix:${sock}" load-config 2>/dev/null || true
+        done
+    fi
+    pkill -USR1 kitty 2>/dev/null || true
+}
+
+# ================================================================
+# 2. GHOSTTY — réécrire la palette et recharger
+# ================================================================
+ghostty_swap() {
+    local conf="${CONFIG_DIR}/ghostty/config.ghostty"
+    [[ -f "$conf" ]] || return 0
+
+    if [[ "$target" == "light" ]]; then
+        cat > "$conf" << 'EOF'
+# Apparence reprise de Kitty : Gruvbox Light et Terminess Nerd Font
+font-family = Terminess Nerd Font
+font-size = 16
+
+background = #fbf1c7
+foreground = #3c3836
+background-opacity = 1
+
+cursor-color = #282828
+cursor-text = #fbf1c7
+cursor-style = block
+
+window-padding-x = 20
+window-padding-y = 20
+window-decoration = none
+
+bell-features = no-audio,no-system
+
+palette = 0=#fbf1c7
+palette = 1=#cc241d
+palette = 2=#98971a
+palette = 3=#d79921
+palette = 4=#458588
+palette = 5=#b16286
+palette = 6=#689d6a
+palette = 7=#7c6f64
+palette = 8=#928374
+palette = 9=#9d0006
+palette = 10=#79740e
+palette = 11=#b57614
+palette = 12=#076678
+palette = 13=#8f3f71
+palette = 14=#427b58
+palette = 15=#3c3836
+EOF
+    else
+        cat > "$conf" << 'EOF'
+# Apparence reprise de Kitty : Gruvbox Dark et Terminess Nerd Font
+font-family = Terminess Nerd Font
+font-size = 16
+
+background = #282828
+foreground = #ebdbb2
+background-opacity = 1
+
+cursor-color = #ebdbb2
+cursor-text = #282828
+cursor-style = block
+
+window-padding-x = 20
+window-padding-y = 20
+window-decoration = none
+
+bell-features = no-audio,no-system
+
+palette = 0=#282828
+palette = 1=#cc241d
+palette = 2=#98971a
+palette = 3=#d79921
+palette = 4=#458588
+palette = 5=#b16286
+palette = 6=#689d6a
+palette = 7=#a89984
+palette = 8=#665c54
+palette = 9=#fb4934
+palette = 10=#b8bb26
+palette = 11=#fabd2f
+palette = 12=#83a598
+palette = 13=#d3869b
+palette = 14=#8ec07c
+palette = 15=#ebdbb2
+EOF
+    fi
+
+    pkill -USR2 ghostty 2>/dev/null || true
+}
+
+# ================================================================
+# 3. WAYBAR — colors.css (avec bonne opacité light) + calendar JSON
+# ================================================================
+waybar_swap() {
+    local colors="${CONFIG_DIR}/waybar/colors.css"
+    local css="${CONFIG_DIR}/waybar/style.css"
+    local json="${CONFIG_DIR}/waybar/config"
+
+    if [[ "$target" == "light" ]]; then
+        cat > "$colors" << 'EOF'
+/* Gruvbox Light — géré par gruvbox-toggle */
+@define-color bg rgba(251, 241, 199, 0.95);
+@define-color bg_tooltip rgba(251, 241, 199, 0.96);
+@define-color fg #3c3836;
+@define-color border #3c3836;
+@define-color muted #7c6f64;
+@define-color empty #bdae93;
+@define-color yellow #b57614;
+@define-color red #9d0006;
+EOF
+        if [[ -f "$json" ]]; then
+            sed -i -E \
+                -e "s/(\"months\": \"<span color=')#[0-9a-fA-F]{6}(')/\1#665c54\2/" \
+                -e "s/(\"days\": \"<span color=')#[0-9a-fA-F]{6}(')/\1#3c3836\2/" \
+                -e "s/(\"weeks\": \"<span color=')#[0-9a-fA-F]{6}(')/\1#928374\2/" \
+                -e "s/(\"weekdays\": \"<span color=')#[0-9a-fA-F]{6}(')/\1#7c6f64\2/" \
+                -e "s/(\"today\": \"<span color=')#[0-9a-fA-F]{6}(')/\1#b57614\2/" \
+                "$json"
+        fi
+    else
+        cat > "$colors" << 'EOF'
+/* Gruvbox Dark — géré par gruvbox-toggle */
+@define-color bg rgba(40, 40, 40, 0.76);
+@define-color bg_tooltip rgba(40, 40, 40, 0.94);
+@define-color fg #ebdbb2;
+@define-color border #ebdbb2;
+@define-color muted #928374;
+@define-color empty #504945;
+@define-color yellow #d79921;
+@define-color red #cc241d;
+EOF
+        if [[ -f "$json" ]]; then
+            sed -i -E \
+                -e "s/(\"months\": \"<span color=')#[0-9a-fA-F]{6}(')/\1#a89984\2/" \
+                -e "s/(\"days\": \"<span color=')#[0-9a-fA-F]{6}(')/\1#ebdbb2\2/" \
+                -e "s/(\"weeks\": \"<span color=')#[0-9a-fA-F]{6}(')/\1#928374\2/" \
+                -e "s/(\"weekdays\": \"<span color=')#[0-9a-fA-F]{6}(')/\1#7c6f64\2/" \
+                -e "s/(\"today\": \"<span color=')#[0-9a-fA-F]{6}(')/\1#d79921\2/" \
+                "$json"
+        fi
+    fi
+
+    # Déclencher reload_style_on_change + recharger config & module D/L
+    [[ -f "$css" ]] && touch "$css"
+    if pgrep -x waybar >/dev/null 2>&1; then
+        pkill -SIGUSR2 -x waybar 2>/dev/null || true
+        pkill -RTMIN+9 -x waybar 2>/dev/null || true
+    else
+        systemctl --user restart waybar.service 2>/dev/null || true
+    fi
+}
+
+# ================================================================
+# 4. HYPRPAPER — fond d'écran Gruvbox Dark / Light
+# ================================================================
+hyprpaper_swap() {
+    local conf="${CONFIG_DIR}/hypr/hyprpaper.conf"
+    [[ -f "$conf" ]] || return 0
+
+    local wall="/home/not/Pictures/not.png"
+    if [[ "$target" == "light" && -f "/home/not/Pictures/not-light.png" ]]; then
+        wall="/home/not/Pictures/not-light.png"
+    fi
+
+    sed -i -E "s|^([[:space:]]*path[[:space:]]*=[[:space:]]*).*$|\1${wall}|" "$conf"
+
+    if pgrep -x hyprpaper >/dev/null 2>&1; then
+        pkill -x hyprpaper 2>/dev/null || true
+        sleep 0.15
+        nohup hyprpaper >/dev/null 2>&1 </dev/null &
+    fi
+}
+
+# ================================================================
+# 5. NIRI — focus-ring, background-color, overview backdrop, btm
+# ================================================================
+niri_swap() {
+    local conf="${CONFIG_DIR}/niri/config.kdl"
+    [[ -f "$conf" ]] || return 0
+
+    if [[ "$target" == "light" ]]; then
+        sed -i -E \
+            -e 's/active-color "#[0-9a-fA-F]{6}"/active-color "#3c3836"/' \
+            -e 's/inactive-color "#[0-9a-fA-F]{6}"/inactive-color "#3c3836"/' \
+            -e 's/background-color "#[0-9a-fA-F]{6}"/background-color "#fbf1c7"/' \
+            -e 's/backdrop-color "#[0-9a-fA-F]{6}"/backdrop-color "#fbf1c7"/' \
+            -e 's/"btm" "--theme" "gruvbox(-light)?"/"btm" "--theme" "gruvbox-light"/' \
+            "$conf"
+    else
+        sed -i -E \
+            -e 's/active-color "#[0-9a-fA-F]{6}"/active-color "#ebdbb2"/' \
+            -e 's/inactive-color "#[0-9a-fA-F]{6}"/inactive-color "#ebdbb2"/' \
+            -e 's/background-color "#[0-9a-fA-F]{6}"/background-color "#282828"/' \
+            -e 's/backdrop-color "#[0-9a-fA-F]{6}"/backdrop-color "#282828"/' \
+            -e 's/"btm" "--theme" "gruvbox(-light)?"/"btm" "--theme" "gruvbox"/' \
+            "$conf"
+    fi
+    # Niri recharge automatiquement sa config quand le fichier change
+}
+
+# ================================================================
+# 6. DUNST
+# ================================================================
+dunst_swap() {
+    local conf="${CONFIG_DIR}/dunst/dunstrc"
+    [[ -f "$conf" ]] || return 0
+
+    if [[ "$target" == "light" ]]; then
+        sed -i -E \
+            -e 's/frame_color = "#(EBDBB2|3C3836)"/frame_color = "#3C3836"/g' \
+            -e 's/frame_color = "#(FB4934|9D0006)"/frame_color = "#9D0006"/g' \
+            -e 's/background = "#(282828EB|FBF1C7EB|FBF1C7F2)"/background = "#FBF1C7F2"/g' \
+            -e 's/foreground = "#(EBDBB2|3C3836)"/foreground = "#3C3836"/g' \
+            -e 's#Gruvbox-Plus-(Dark|Light)#Gruvbox-Plus-Light#g' \
+            "$conf"
+    else
+        sed -i -E \
+            -e 's/frame_color = "#(EBDBB2|3C3836)"/frame_color = "#EBDBB2"/g' \
+            -e 's/frame_color = "#(FB4934|9D0006)"/frame_color = "#FB4934"/g' \
+            -e 's/background = "#(282828EB|FBF1C7EB|FBF1C7F2)"/background = "#282828EB"/g' \
+            -e 's/foreground = "#(EBDBB2|3C3836)"/foreground = "#EBDBB2"/g' \
+            -e 's#Gruvbox-Plus-(Dark|Light)#Gruvbox-Plus-Dark#g' \
+            "$conf"
+    fi
+
+    pkill -x dunst 2>/dev/null || true
+    nohup dunst >/dev/null 2>&1 </dev/null &
+}
+
+# ================================================================
+# 7. FUZZEL
+# ================================================================
+fuzzel_swap() {
+    local conf="${CONFIG_DIR}/fuzzel/fuzzel.ini"
+    [[ -f "$conf" ]] || return 0
+
+    if [[ "$target" == "light" ]]; then
+        sed -i -E \
+            -e 's/^text = [0-9a-fA-F]{8}/text = 3c3836ff/' \
+            -e 's/^prompt = [0-9a-fA-F]{8}/prompt = 3c3836ff/' \
+            -e 's/^input = [0-9a-fA-F]{8}/input = 3c3836ff/' \
+            -e 's/^background = [0-9a-fA-F]{8}/background = fbf1c7ff/' \
+            -e 's/^selection = [0-9a-fA-F]{8}/selection = ebdbb2ff/' \
+            -e 's/^selection-text = [0-9a-fA-F]{8}/selection-text = 3c3836ff/' \
+            -e 's/^selection-match = [0-9a-fA-F]{8}/selection-match = 427b58ff/' \
+            -e 's/^match = [0-9a-fA-F]{8}/match = 3c3836ff/' \
+            -e 's/^border = [0-9a-fA-F]{8}/border = 3c3836ff/' \
+            "$conf"
+    else
+        sed -i -E \
+            -e 's/^text = [0-9a-fA-F]{8}/text = ebdbb2ff/' \
+            -e 's/^prompt = [0-9a-fA-F]{8}/prompt = ebdbb2ff/' \
+            -e 's/^input = [0-9a-fA-F]{8}/input = ebdbb2ff/' \
+            -e 's/^background = [0-9a-fA-F]{8}/background = 282828ff/' \
+            -e 's/^selection = [0-9a-fA-F]{8}/selection = 3c3836ff/' \
+            -e 's/^selection-text = [0-9a-fA-F]{8}/selection-text = ebdbb2ff/' \
+            -e 's/^selection-match = [0-9a-fA-F]{8}/selection-match = 8ec07cff/' \
+            -e 's/^match = [0-9a-fA-F]{8}/match = ebdbb2ff/' \
+            -e 's/^border = [0-9a-fA-F]{8}/border = ebdbb2ff/' \
+            "$conf"
+    fi
+}
+
+# ================================================================
+# 8. WOFI
+# ================================================================
+wofi_swap() {
+    local css="${CONFIG_DIR}/wofi/style.css"
+    [[ -f "$css" ]] || return 0
+
+    local bg fg sel_bg
+    if [[ "$target" == "light" ]]; then
+        bg="#fbf1c7"
+        fg="#3c3836"
+        sel_bg="#ebdbb2"
+    else
+        bg="#282828"
+        fg="#ebdbb2"
+        sel_bg="#3c3836"
+    fi
+
+    cat > "$css" << EOF
+window {
+  margin: 0px;
+  border: 2px solid ${fg};
+  background-color: ${bg};
+  border-radius: 4px;
+}
+
+#input {
+  padding: 4px;
+  margin: 4px;
+  padding-left: 20px;
+  border: none;
+  border-width: 2px;
+  color: ${fg};
+  font-family: Hack Nerd Font;
+  font-size: 16px;
+  font-weight: 800;
+  background-color: transparent;
+  outline: none;
+  border-radius: 4px;
+  margin: 10px 13px;
+  margin-bottom: 2px;
+}
+#input:focus {
+  border: 0px solid transparent;
+  margin-bottom: 0px;
+}
+
+#inner-box {
+  margin: 4px;
+  border: 4px solid transparent;
+  color: ${fg};
+  font-weight: normal;
+  background-color: transparent;
+  border-radius: 4px;
+}
+
+#outer-box {
+  margin: 0px;
+  border: 0px solid ${fg};
+  border-radius: 4px;
+  background-color: ${bg};
+}
+
+#scroll {
+  background-color: transparent;
+  margin-top: 5px;
+  border: none;
+  border-radius: 4px;
+  margin-bottom: 5px;
+}
+
+#img {
+  margin-right: 10px;
+}
+
+#img:selected {
+  background-color: transparent;
+  margin-right: 10px;
+  border-radius: 4px;
+}
+
+#img:unselected {
+  background-color: transparent;
+  margin-right: 10px;
+  border-radius: 4px;
+}
+
+#text:selected {
+  color: ${fg};
+  margin: 0px 0px;
+  border: none;
+  border-radius: 4px;
+  background-color: transparent;
+}
+
+#text:unselected {
+  color: ${fg};
+  margin: 0px 0px;
+  border: none;
+  border-radius: 4px;
+  background-color: transparent;
+}
+
+#entry {
+  margin: 0px 0px;
+  padding: 4px 8px;
+  border: none;
+  border-radius: 4px;
+  background-color: transparent;
+}
+
+#entry:selected {
+  margin: 0px 0px;
+  padding: 4px 8px;
+  border: none;
+  border-radius: 4px;
+  background-color: ${sel_bg};
+}
+EOF
+}
+
+# ================================================================
+# 9. WLOGOUT — couleurs + icônes adaptées dark/light
+# ================================================================
+wlogout_swap() {
+    local css="${CONFIG_DIR}/wlogout/style.css"
+    [[ -f "$css" ]] || return 0
+
+    local win_bg btn_bg fg hover_bg focus_bg focus_fg icon_norm icon_alt
+    if [[ "$target" == "light" ]]; then
+        win_bg="rgba(251, 241, 199, 0.86)"
+        btn_bg="#fbf1c7"
+        fg="#3c3836"
+        hover_bg="#427b58"
+        focus_bg="#3c3836"
+        focus_fg="#fbf1c7"
+        # En light mode : icônes sombres (-hover.png) sur fond clair, et claires (.png) au survol/focus
+        icon_norm="-hover.png"
+        icon_alt=".png"
+    else
+        win_bg="rgba(40, 40, 40, 0.76)"
+        btn_bg="#282828"
+        fg="#ebdbb2"
+        hover_bg="#689d6a"
+        focus_bg="#ebdbb2"
+        focus_fg="#282828"
+        # En dark mode : icônes claires (.png) sur fond sombre, et sombres (-hover.png) au survol/focus
+        icon_norm=".png"
+        icon_alt="-hover.png"
+    fi
+
+    cat > "$css" << EOF
+window {
+    font-family: terminus, monospace;
+    font-size: 16pt;
+    color: ${fg};
+    /* text */
+    background-color: ${win_bg};
+}
+button {
+    border-style: solid;
+    border-radius: 0px;
+    border-width: 2px;
+    border-color: ${fg};
+    background-color: ${btn_bg};
+    margin: 2px;
+    padding: 2px 6px;
+    font-size: 0.85em;
+    color: ${fg};
+    transition:
+        box-shadow 0.3s ease-in-out,
+        background-color 0.3s ease-in-out;
+    min-width: unset;
+    min-height: unset;
+}
+
+/* wlogout does not load PNGs by itself: each layout label needs a CSS image. */
+button#lock,
+button#logout,
+button#sleep,
+button#hibernate,
+button#power,
+button#restart {
+    background-repeat: no-repeat;
+    background-position: center 20%;
+    background-size: 96px 96px;
+}
+
+button#lock { background-image: url("/home/not/.config/wlogout/lock${icon_norm}"); }
+button#logout { background-image: url("/home/not/.config/wlogout/logout${icon_norm}"); }
+button#sleep { background-image: url("/home/not/.config/wlogout/sleep${icon_norm}"); }
+button#hibernate { background-image: url("/home/not/.config/wlogout/power${icon_norm}"); }
+button#power { background-image: url("/home/not/.config/wlogout/power${icon_norm}"); }
+button#restart { background-image: url("/home/not/.config/wlogout/restart${icon_norm}"); }
+
+button#lock:hover, button#lock:focus { background-image: url("/home/not/.config/wlogout/lock${icon_alt}"); }
+button#logout:hover, button#logout:focus { background-image: url("/home/not/.config/wlogout/logout${icon_alt}"); }
+button#sleep:hover, button#sleep:focus { background-image: url("/home/not/.config/wlogout/sleep${icon_alt}"); }
+button#hibernate:hover, button#hibernate:focus { background-image: url("/home/not/.config/wlogout/power${icon_alt}"); }
+button#power:hover, button#power:focus { background-image: url("/home/not/.config/wlogout/power${icon_alt}"); }
+button#restart:hover, button#restart:focus { background-image: url("/home/not/.config/wlogout/restart${icon_alt}"); }
+
+button:hover {
+    background-color: ${hover_bg};
+    color: ${focus_fg};
+}
+button:focus {
+    background-color: ${focus_bg};
+    color: ${focus_fg};
+}
+EOF
+}
+
+# ================================================================
+# 10. HYPRLOCK — fond, luminosité, horloge, date, infos, champ mdp
+# ================================================================
+hyprlock_swap() {
+    local conf="${CONFIG_DIR}/hypr/hyprlock.conf"
+    [[ -f "$conf" ]] || return 0
+
+    local wall="/home/not/Pictures/not.png"
+    if [[ "$target" == "light" && -f "/home/not/Pictures/not-light.png" ]]; then
+        wall="/home/not/Pictures/not-light.png"
+    fi
+
+    if [[ "$target" == "light" ]]; then
+        sed -i -E \
+            -e "s|^([[:space:]]*path[[:space:]]*=[[:space:]]*).*$|\1${wall}|" \
+            -e "s|^([[:space:]]*brightness[[:space:]]*=[[:space:]]*).*$|\10.95|" \
+            -e "s/rgba\((235, 219, 178|60, 56, 54), 0\.96\)/rgba(60, 56, 54, 0.96)/g" \
+            -e "s/rgba\((189, 174, 147|102, 92, 84), 0\.9\)/rgba(102, 92, 84, 0.9)/g" \
+            -e "s/rgba\((189, 174, 147|102, 92, 84), 0\.[78]\)/rgba(102, 92, 84, 0.8)/g" \
+            -e "s/rgb\((235, 219, 178|60, 56, 54)\)/rgb(60, 56, 54)/g" \
+            -e "s/rgba\((40, 40, 40, 0\.6|251, 241, 199, 0\.[68]+)\)/rgba(251, 241, 199, 0.88)/g" \
+            -e "s/##(a89984|7c6f64)/##7c6f64/g" \
+            -e "s/rgb\((152, 151, 26|121, 116, 14)\)/rgb(121, 116, 14)/g" \
+            "$conf"
+    else
+        sed -i -E \
+            -e "s|^([[:space:]]*path[[:space:]]*=[[:space:]]*).*$|\1${wall}|" \
+            -e "s|^([[:space:]]*brightness[[:space:]]*=[[:space:]]*).*$|\10.48|" \
+            -e "s/rgba\((235, 219, 178|60, 56, 54), 0\.96\)/rgba(235, 219, 178, 0.96)/g" \
+            -e "s/rgba\((189, 174, 147|102, 92, 84), 0\.9\)/rgba(189, 174, 147, 0.9)/g" \
+            -e "s/rgba\((189, 174, 147|102, 92, 84), 0\.[78]\)/rgba(189, 174, 147, 0.7)/g" \
+            -e "s/rgb\((235, 219, 178|60, 56, 54)\)/rgb(235, 219, 178)/g" \
+            -e "s/rgba\((40, 40, 40, 0\.6|251, 241, 199, 0\.[68]+)\)/rgba(40, 40, 40, 0.6)/g" \
+            -e "s/##(a89984|7c6f64)/##a89984/g" \
+            -e "s/rgb\((152, 151, 26|121, 116, 14)\)/rgb(152, 151, 26)/g" \
+            "$conf"
+    fi
+}
+
+# ================================================================
+# 11. NEOVIM — synchroniser toutes les instances en cours
+# (les nouvelles instances lisent ~/.config/gruvbox-mode au démarrage)
+# ================================================================
+nvim_swap() {
+    for sock in /run/user/"$(id -u)"/nvim.*.0 /tmp/nvim.*/0; do
+        [[ -S "$sock" ]] && nvim --server "$sock" --remote-send "<Cmd>GruvboxSync ${target}<CR>" 2>/dev/null || true
+    done
+}
+
+# ================================================================
+# 12. OUTILS CLI — bat, bottom (btm), yazi
+# ================================================================
+cli_swap() {
+    # bat
+    local bat_conf="${CONFIG_DIR}/bat/config"
+    if [[ -f "$bat_conf" ]]; then
+        if [[ "$target" == "light" ]]; then
+            sed -i -E 's/--theme="gruvbox-(dark|light)"/--theme="gruvbox-light"/' "$bat_conf"
+        else
+            sed -i -E 's/--theme="gruvbox-(dark|light)"/--theme="gruvbox-dark"/' "$bat_conf"
+        fi
+    fi
+
+    # bottom (btm)
+    local btm_conf="${CONFIG_DIR}/bottom/bottom.toml"
+    if [[ -f "$btm_conf" ]]; then
+        if [[ "$target" == "light" ]]; then
+            sed -i -E 's/^theme = "gruvbox(-light)?"/theme = "gruvbox-light"/' "$btm_conf"
+        else
+            sed -i -E 's/^theme = "gruvbox(-light)?"/theme = "gruvbox"/' "$btm_conf"
+        fi
+    fi
+
+    # yazi
+    local yazi_dir="${CONFIG_DIR}/yazi"
+    if [[ -f "${yazi_dir}/theme-${target}.toml" ]]; then
+        cp "${yazi_dir}/theme-${target}.toml" "${yazi_dir}/theme.toml"
+    fi
+}
+
+# ================================================================
+# 13. GTK — gsettings + settings.ini + gtk-3.0/gtk.css
+# ================================================================
+gtk_swap() {
+    local prefer_dark="1"
+    local scheme="prefer-dark"
+    if [[ "$target" == "light" ]]; then
+        prefer_dark="0"
+        scheme="prefer-light"
+    fi
+
+    gsettings set org.gnome.desktop.interface color-scheme "$scheme" 2>/dev/null || true
+
+    for ini in "${CONFIG_DIR}/gtk-3.0/settings.ini" "${CONFIG_DIR}/gtk-4.0/settings.ini"; do
+        [[ -f "$ini" ]] || continue
+        if grep -q '^gtk-application-prefer-dark-theme=' "$ini"; then
+            sed -i "s/^gtk-application-prefer-dark-theme=.*/gtk-application-prefer-dark-theme=${prefer_dark}/" "$ini"
+        else
+            echo "gtk-application-prefer-dark-theme=${prefer_dark}" >> "$ini"
+        fi
+    done
+
+    local gtk3_variant="${CONFIG_DIR}/gtk-3.0/gtk-${target}.css"
+    if [[ -f "$gtk3_variant" ]]; then
+        cp "$gtk3_variant" "${CONFIG_DIR}/gtk-3.0/gtk.css"
+    fi
+}
+
+# ================================================================
+# 14. DOLPHIN / KDE / QT / KVANTUM
+# ================================================================
+kde_qt_swap() {
+    local scheme_name kv_theme icon_theme
+    if [[ "$target" == "light" ]]; then
+        scheme_name="GruvboxLight"
+        kv_theme="gruvbox-light"
+        icon_theme="breeze"
+    else
+        scheme_name="GruvboxDark"
+        kv_theme="gruvbox"
+        icon_theme="breeze-dark"
+    fi
+
+    # Kvantum
+    mkdir -p "${CONFIG_DIR}/Kvantum"
+    cat > "${CONFIG_DIR}/Kvantum/kvantum.kvconfig" << EOF
+[General]
+theme=${kv_theme}
+EOF
+
+    # kdeglobals (lu par Dolphin / KColorScheme / KF6)
+    local scheme_file="${HOME}/.local/share/color-schemes/${scheme_name}.colors"
+    if [[ -f "$scheme_file" ]]; then
+        {
+            sed "/^\[KDE\]$/a widgetStyle=kvantum" "$scheme_file"
+            cat << EOF
+
+[Icons]
+Theme=${icon_theme}
+EOF
+        } > "${CONFIG_DIR}/kdeglobals"
+    fi
+
+    # dolphinrc ([UiSettings] ColorScheme)
+    local dolphin_rc="${CONFIG_DIR}/dolphinrc"
+    if [[ -f "$dolphin_rc" ]]; then
+        if grep -q '^\[UiSettings\]' "$dolphin_rc"; then
+            if grep -q '^ColorScheme=' "$dolphin_rc"; then
+                sed -i -E "s/^ColorScheme=.*/ColorScheme=${scheme_name}/" "$dolphin_rc"
+            else
+                sed -i "/^\[UiSettings\]/a ColorScheme=${scheme_name}" "$dolphin_rc"
+            fi
+        else
+            printf '\n[UiSettings]\nColorScheme=%s\n' "$scheme_name" >> "$dolphin_rc"
+        fi
+    fi
+
+    # qt5ct / qt6ct
+    for qtconf in "${CONFIG_DIR}/qt5ct/qt5ct.conf" "${CONFIG_DIR}/qt6ct/qt6ct.conf"; do
+        [[ -f "$qtconf" ]] || continue
+        sed -i -E \
+            -e "s/^icon_theme=.*/icon_theme=${icon_theme}/" \
+            -e "s/^style=.*/style=kvantum/" \
+            "$qtconf"
+    done
+
+    # Notifier les instances KDE/Dolphin ouvertes du changement de palette + icônes
+    if command -v dbus-send >/dev/null 2>&1; then
+        dbus-send --type=signal /KGlobalSettings org.kde.KGlobalSettings.notifyChange int32:0 int32:0 2>/dev/null || true
+        dbus-send --type=signal /KGlobalSettings org.kde.KGlobalSettings.notifyChange int32:4 int32:0 2>/dev/null || true
+    fi
+}
+
+# ================================================================
+# Exécution
+# ================================================================
+echo "Gruvbox: $current → $target"
+
+# Écrire le nouvel état EN PREMIER pour que Waybar (D/L), Neovim, etc. lisent la bonne valeur
+echo "$target" > "$STATE_FILE"
+
+kitty_swap
+ghostty_swap
+waybar_swap
+hyprpaper_swap
+niri_swap
+dunst_swap
+fuzzel_swap
+wofi_swap
+wlogout_swap
+hyprlock_swap
+nvim_swap
+cli_swap
+gtk_swap
+kde_qt_swap
+
+notify
+echo "✓ Basculé en mode $target"

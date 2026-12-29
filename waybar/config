@@ -9,76 +9,57 @@
     "reload_style_on_change": true,
     "height": 0,
     "modules-left": [
-        "hyprland/workspaces",
+        "niri/workspaces",
         "custom/updates"
     ],
     "modules-center": [
-        
         "custom/cava",
         "custom/playerctl",
-        "custom/spotify-player",
-        "custom/firefoxctl",
-        "custom/chromiumctl",
-
-        "pulseaudio",
-        "pulseaudio#microphone"
+        "wireplumber#sink",
+        "wireplumber#source"
     ],
     "modules-right": [
         "keyboard-state",
         "tray",
-        "hyprland/language",
         "clock",
-        "calendarr",
         "idle_inhibitor",
-        
-        "battery",
+        "custom/pomogo",
+        "custom/gruvbox",
         "custom/power"
-        ],
-
-    "hyprland/window": {
-        "format": "{}"
-    },
-    "hyprland/workspaces": {
-        "disable-scroll": false,
+    ],
+    "niri/workspaces": {
         "all-outputs": true,
-        "show-special": true,
-        "on-scroll-up": "hyprctl dispatch workspace m-1",
-        "on-scroll-down": "hyprctl dispatch workspace m+1",
-        "on-click": "activate",
+        "sort-by-id": true,
         "format": "{icon}",
         "format-icons": {
-              "1": "+",
-              "2": "+",
-              "3": "+",
-              "4": "+",
-              "5": "+",
-              "6": "+",
-              "urgent": "",
-              "default": "󰐗",
-              "magic": "󰓏"
-        },
-        "persistent-workspaces": {
-            "1": [],
-            "2": [],
-            "3": [],
-            "4": [],
-            "5": [],
-            "6": []
-           },
-        "sort-by-number": true
+            "1": "+",
+            "2": "+",
+            "3": "+",
+            "4": "+",
+            "5": "+",
+            "6": "+",
+            "urgent": "!",
+            "default": "+",
+            "magic": "*"
+        }
+    },
+    "custom/pomogo": {
+        "format": "{}",
+        "return-type": "json",
+        "exec": "pomogo status --format waybar | jq -c '.text = (if .class == \"pomogo-idle\" or .class == \"pomogo-paused\" then \"> \" else \"|| \" end) + (if .class == \"pomogo-idle\" then \"\" else ((.text // \"\") | sub(\"^[^[:space:]]+[[:space:]]*\"; \"\")) end)'",
+        "interval": 1,
+        "on-click": "/home/not/.config/waybar/scripts/pomogo-toggle.sh",
+        "on-click-middle": "pomogo skip",
+        "on-click-right": "/home/not/.config/waybar/scripts/pomogo-water.sh",
+        "tooltip": true
     },
     "custom/updates": {
         "format": "+ {}",
-        "interval": 300,                     // every 5 min
-        "exec": "i=$(checkupdates); echo \"$i\" |wc -l; echo \"$i\" |column -t |tr '\n' '\r'",       // # of updates and tooltip details
-        "exec-if": "exit 0",                  // always run; consider advanced run conditions
+        "interval": 300, // every 5 min
+        "exec": "i=$(checkupdates); echo \"$i\" |wc -l; echo \"$i\" |column -t |tr '\n' '\r'", // # of updates and tooltip details
+        "exec-if": "exit 0", // always run; consider advanced run conditions
         "on-click": "kitty -e yay -Syu", // update system
         "signal": 8
-    },
-    "hyprland/language": {
-        "format": "{}",
-        "format-en": "English",
-        "format-fr": "NoT"
     },
     "keyboard-state": {
         "numlock": false,
@@ -89,7 +70,7 @@
             "locked": "Capslock",
             "unlocked": ""
         }
-    },   
+    },
     "idle_inhibitor": {
         "tooltip": false,
         "format": "{icon}",
@@ -99,78 +80,67 @@
             "deactivated": "-"
         }
     },
-    "custom/weather" : {
-        "tooltip" : true,
-        "format" : "{}",
-        "interval" : 30,
-        "exec" : "~/.config/waybar/scripts/waybar-wttr.py",
-        "return-type" : "json"
+    "custom/weather": {
+        "tooltip": true,
+        "format": "{}",
+        "interval": 30,
+        "exec": "~/.config/waybar/scripts/waybar-wttr.py",
+        "return-type": "json"
     },
     "tray": {
         "icon-size": 11,
         "spacing": 8
     },
     "clock": {
-        "locale": "fr_FR.UTF-8",
-        "timezone": "Europe/Paris"
-                    },
-
-    "calendarr":{
-        "format": "{:L%R  %d/%m %a}",
+        "format": "{:%R  %d/%m %a}",
         "tooltip-format": "<span font='JuliaMono 11'><tt><small>{calendar}</small></tt></span>",
-
+        "locale": "fr_FR.UTF-8",
+        "timezone": "Europe/Paris",
         "calendar": {
             "mode": "year",
             "mode-mon-col": 3,
             "format": {
-                "months":     "<span color='#504945'><b>{}</b></span>",
-                "days":       "<span color='#ebdbb2'><b>{}</b></span>",
-                "weeks":      "<span color='#928374'><b>W{}</b></span>",
-                "weekdays":   "<span color='#7c6f64'><b>{}</b></span>",
-                "today":      "<span color='#d79921'><b><u>{}</u></b></span>"
+                "months": "<span color='#a89984'><b>{}</b></span>",
+                "days": "<span color='#ebdbb2'><b>{}</b></span>",
+                "weeks": "<span color='#928374'><b>W{}</b></span>",
+                "weekdays": "<span color='#7c6f64'><b>{}</b></span>",
+                "today": "<span color='#d79921'><b><u>{}</u></b></span>"
             }
         }
-
-      },
-    "pulseaudio": {
-        "format": "{icon} {volume}%",
-        "tooltip": false,
-        "format-muted": "- Muted",
-        "on-click": "pamixer -t",
-        "on-scroll-up": "pamixer -i 2",
-        "on-scroll-down": "pamixer -d 2",
-        "scroll-step": 5,
-        "format-icons": {
-            "headphone": "",
-            "hands-free": "",
-            "headset": "",
-            "phone": "",
-            "portable": "",
-            "car": "",
-            "default": ["|", "||", "|||"]
-
-        }
     },
-
+    "custom/gruvbox": {
+        "format": "{}",
+        "tooltip": false,
+        "exec": "cat ~/.config/gruvbox-mode | tr -d '[:space:]' | sed 's/dark/D/;s/light/L/'",
+        "interval": "once",
+        "on-click": "nohup /home/not/.local/bin/gruvbox-toggle >/tmp/gruvbox-toggle.log 2>&1 </dev/null &",
+        "signal": 9
+    },
     "custom/power": {
         "format": "X",
         "tooltip": false,
         "on-click": "wlogout -b 3 --protocol layer-shell"
     },
-   
-    "pulseaudio#microphone": {
-        "format": "{format_source}",
-        "format-source": "| {volume}%",
+    "wireplumber#sink": {
+        "node-type": "Audio/Sink",
+        "format": "||| {volume}%",
+        "format-muted": "- Muted",
         "tooltip": false,
-        "format-source-muted": "- Muted",
-        "on-click": "pamixer --default-source -t",
-        "on-scroll-up": "pamixer --default-source -i 2",
-        "on-scroll-down": "pamixer --default-source -d 2",
-        "scroll-step": 5
+        "on-click": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle",
+        "scroll-step": 2
+    },
+    "wireplumber#source": {
+        "node-type": "Audio/Source",
+        "format": "| {volume}%",
+        "format-muted": "- Muted",
+        "tooltip": false,
+        "on-click": "wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle",
+        "scroll-step": 2
     },
     "custom/playerctl": {
-        "format": "{2} <span>{0}</span>",
+        "format": "{icon} <span>{text}</span>",
         "return-type": "json",
+        "restart-interval": 2,
         "exec": "playerctl -p spotify metadata -f '{\"text\": \"{{markup_escape(title)}} - {{markup_escape(artist)}}  {{ duration(position) }}/{{ duration(mpris:length) }}\", \"tooltip\": \"{{markup_escape(title)}} - {{markup_escape(artist)}}  {{ duration(position) }}/{{ duration(mpris:length) }}\", \"alt\": \"{{status}}\", \"class\": \"{{status}}\"}' -F",
         "tooltip": false,
         "on-click-middle": "playerctl -p spotify previous",
@@ -185,11 +155,11 @@
             "Playing": "|| "
         }
     },
-
-
     "custom/cava": {
-        "exec": "~/.config/waybar/scripts/executable_Cava-internal.sh"
-	  },
-
-
+        "exec": "/home/not/.config/waybar/scripts/cava-waybar.py",
+        "return-type": "json",
+        "restart-interval": 2,
+        "format": "{}",
+        "tooltip": false
+    }
 }

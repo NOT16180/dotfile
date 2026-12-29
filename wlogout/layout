@@ -6,12 +6,12 @@
 },
 {
     "label": "logout",
-    "action": "hyprctl dispatch exit",
+    "action": "sleep 1; hyprctl dispatch exit",
     "text": " Logout (l) ",
     "keybind": "l"
 },
 {
-    "label": "suspend",
+    "label": "sleep",
     "action": "systemctl suspend",
     "text": " Suspend (u) ",
     "keybind": "u"
@@ -23,13 +23,13 @@
     "keybind": "h"
 },
 {
-    "label": "shutdown",
+    "label": "power",
     "action": "systemctl poweroff",
     "text": " Shutdown (s) ",
     "keybind": "s"
 },
 {
-    "label": "reboot",
+    "label": "restart",
     "action": "reboot",
     "text": " Reboot (r) ",
     "keybind": "r"

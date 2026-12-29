@@ -1,7 +1,6 @@
 window {
   margin: 0px;
-  border: 2px none #ebdbb2;
-  border-width: 2px;
+  border: 2px solid #ebdbb2;
   background-color: #282828;
   border-radius: 4px;
 }
@@ -16,8 +15,7 @@ window {
   font-family: Hack Nerd Font;
   font-size: 16px;
   font-weight: 800;
-  background-color: none;
-  /* background: ; */
+  background-color: transparent;
   outline: none;
   border-radius: 4px;
   margin: 10px 13px;
@@ -34,7 +32,6 @@ window {
   color: #ebdbb2;
   font-weight: normal;
   background-color: transparent;
-  /* background-color: red; */
   border-radius: 4px;
 }
 
@@ -58,7 +55,7 @@ window {
 }
 
 #img:selected {
-  background-color: #ebdbb2;
+  background-color: transparent;
   margin-right: 10px;
   border-radius: 4px;
 }
@@ -73,8 +70,6 @@ window {
   color: #ebdbb2;
   margin: 0px 0px;
   border: none;
-  border-color: #ebdbb2;
-  border-width: 2px;
   border-radius: 4px;
   background-color: transparent;
 }
@@ -83,14 +78,13 @@ window {
   color: #ebdbb2;
   margin: 0px 0px;
   border: none;
-  border-color: #ebdbb2;
-  border-width: 2px;
   border-radius: 4px;
   background-color: transparent;
 }
 
 #entry {
   margin: 0px 0px;
+  padding: 4px 8px;
   border: none;
   border-radius: 4px;
   background-color: transparent;
@@ -98,7 +92,8 @@ window {
 
 #entry:selected {
   margin: 0px 0px;
+  padding: 4px 8px;
   border: none;
   border-radius: 4px;
-  background-color: transparent;
+  background-color: #3c3836;
 }

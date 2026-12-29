@@ -1,3 +1,5 @@
+@import "colors.css";
+
 * {
     border: none;
     font-family: "Terminess Nerd Font", "Sarasa Mono J";
@@ -11,13 +13,17 @@
     padding: 0px;
 }
 
-#tooltip {
-    background: rgba(40, 40, 40, 0.76);
+tooltip {
+    background: @bg_tooltip;
     border-radius: 0px;
     border-width: 2px;
     border-style: solid;
-    border-color: #ebdbb2;
-    color: #ebdbb2;
+    border-color: @border;
+    color: @fg;
+}
+
+tooltip label {
+    color: @fg;
 }
 
 #workspaces button {
@@ -26,38 +32,27 @@
     background: none;
     box-shadow: inherit;
     text-shadow: inherit;
-    color: #928374;
+    color: @muted;
     padding: 3px;
     padding-left: 3px;
     padding-right: 3px;
 }
 
-#workspaces button.persistent {
-    color: #928374;
-}
-
 #workspaces button.empty {
-    color: #504945;
+    color: @empty;
 }
 
-#workspaces button.special {
-    color: #b8bb26;
-}
-
-#workspaces button.visible {
-    color: #ebdbb2;
+#workspaces button.focused,
+#workspaces button.active {
+    color: @fg;
 }
 
 #workspaces button:hover {
-    color: #d79921;
-}
-
-#workspaces button.active {
-    color: #ebdbb2;
+    color: @yellow;
 }
 
 #workspaces button.urgent {
-    color: #cc241d;
+    color: @red;
 }
 
 #language,
@@ -65,73 +60,72 @@
 #custom-weather,
 #window,
 #custom-playerctl,
-#custom-firefoxctl,
-#custom-chromiumctl,
-#custom-spotify-player,
+#custom-pomogo,
 #clock,
-#calendarr,
-#battery,
-#pulseaudio,
+#wireplumber.sink,
+#wireplumber.source,
 #network,
 #workspaces,
 #tray,
-#cava,
+#custom-cava,
 #keyboard-state,
 #idle_inhibitor,
+#custom-gruvbox,
 #custom-power {
     background: none;
     padding: 0px 10px;
     margin: 0px;
-    margin-top: 15px;
+    margin-top: 8px;
     margin-bottom: 0px;
+    margin-left: 0px;
 }
 
 #tray {
-    background: rgba(40, 40, 40, 0.76);
+    background: @bg;
     border-radius: 0px;
     border-width: 2px;
     border-style: solid;
-    border-color: #ebdbb2;
+    border-color: @border;
     margin-right: 4px;
     margin-left: 4px;
     padding-right: 8px;
     padding-left: 9px;
     padding-top: 2px;
 
-    color: #ebdbb2;
+    color: @fg;
 }
 
 #custom-power {
-    background: rgba(40, 40, 40, 0.76);
-    color: #ebdbb2;
+    background: @bg;
+    color: @fg;
     border-width: 2px;
     border-style: solid;
-    border-color: #ebdbb2;
+    border-color: @border;
     border-radius: 0px 0px 0px 0px;
     border-left: 0px;
     margin-left: 0px;
-    margin-right: 13px;
+    margin-right: 8px;
 
     padding-right: 14px;
 }
 
 #workspaces {
-    background: rgba(40, 40, 40, 0.76);
+    background: @bg;
     border-radius: 0px;
     border-width: 2px;
     border-style: solid;
-    border-color: #ebdbb2;
+    border-color: @border;
     margin-left: 13px;
     padding-right: 6px;
     padding-left: 4px;
 }
 
 #language {
-    background: rgba(40, 40, 40, 0.76);
-    color: #ebdbb2;
+    background: @bg;
+    color: @fg;
     border-width: 2px;
     border-style: solid;
-    border-color: #ebdbb2;
+    border-color: @border;
     border-right: 0px;
     border-radius: 0px 0px 0px 0px;
     min-width: 24px;
@@ -139,161 +133,137 @@
 
 #keyboard-state {
     background: none;
-    color: #ebdbb2;
+    color: @fg;
     border: none;
     padding-top: 1px;
-    margin-top: 15px;
+    margin-top: 8px;
 }
 
 #custom-updates {
-    background: rgba(40, 40, 40, 0.76);
-    color: #ebdbb2;
+    background: @bg;
+    color: @fg;
     border-radius: 0px 0px 0px 0px;
     border-width: 2px;
-    margin-left: 4px;
+    margin-left: 7px;
     border-style: solid;
-    border-color: #ebdbb2;
+    border-color: @border;
 }
 
 #window {
-    background: rgba(40, 40, 40, 0.76);
+    background: @bg;
     border-width: 2px;
     border-style: solid;
-    border-color: #ebdbb2;
+    border-color: @border;
     border-radius: 0px;
     margin-left: 30px;
     margin-right: 30px;
 
-    color: #ebdbb2;
+    color: @fg;
 }
 
 #custom-playerctl {
-    background: rgba(40, 40, 40, 0.76);
+    background: @bg;
     border-width: 2px;
     border-style: solid;
-    border-color: #ebdbb2;
+    border-color: @border;
     border-right: 0px;
     border-left: 0px;
 
-    color: #ebdbb2;
-}
-
-#custom-firefoxctl {
-    background: rgba(40, 40, 40, 0.76);
-    border-width: 2px;
-    border-style: solid;
-    border-color: #ebdbb2;
-    border-right: 0px;
-    border-left: 0px;
-
-    color: #ebdbb2;
-}
-
-#custom-chromiumctl {
-    background: rgba(40, 40, 40, 0.76);
-    border-width: 2px;
-    border-style: solid;
-    border-color: #ebdbb2;
-    border-right: 0px;
-    border-left: 0px;
-
-    color: #ebdbb2;
-}
-
-#custom-spotify-player {
-    background: rgba(40, 40, 40, 0.76);
-    border-width: 2px;
-    border-style: solid;
-    border-color: #ebdbb2;
-    border-right: 0px;
-    border-left: 0px;
-
-    color: #ebdbb2;
+    color: @fg;
 }
 
 #custom-cava {
-    background: rgba(40, 40, 40, 0.76);
+    background: @bg;
+    border-radius: 0px;
+    border-width: 2px;
+    border-style: solid;
+    border-color: @border;
+    border-right: 0px;
+    margin-top: 8px;
+    margin-left: 4px;
+    padding: 0px 6px;
+    min-width: 0px;
+    font-family: "Terminess Nerd Font", "JetBrains Mono", "Sarasa Mono J";
+    font-size: 14px;
+    font-weight: 400;
+    letter-spacing: 0;
+    color: @fg;
+}
+#clock {
+    background: @bg;
     border-radius: 0px 0px 0px 0px;
     border-width: 2px;
     border-style: solid;
-    border-color: #ebdbb2;
+    border-color: @border;
     border-right: 0px;
-    margin-top: 15px;
+    margin-top: 8px;
     margin-left: 4px;
     padding-left: 7px;
-    color: #ebdbb2;
+    color: @fg;
 }
 
-#clock {
-    background: rgba(40, 40, 40, 0.76);
-    color: #d79921;
+#custom-pomogo {
+    background: @bg;
+    color: @yellow;
     border-width: 2px;
     border-style: solid;
-    border-color: #ebdbb2;
+    border-color: @border;
     border-radius: 0px;
     border-right: 0px;
     border-left: 0px;
+    margin-top: 8px;
+    margin-left: 4px;
 }
 
-#calendarr {
-    background: rgba(40, 40, 40, 0.76);
-    color: #d79921;
+#custom-gruvbox {
+    background: @bg;
+    color: @fg;
     border-width: 2px;
     border-style: solid;
-    border-color: #ebdbb2;
+    border-color: @border;
     border-radius: 0px;
     border-right: 0px;
     border-left: 0px;
+    margin-top: 8px;
+    margin-left: 0px;
 }
 
 #network {
-    color: #ebdbb2;
+    color: @fg;
     border-left: 0px;
     border-right: 0px;
     margin-top: 10px;
 }
 
-#pulseaudio {
-    background: rgba(40, 40, 40, 0.76);
-    color: #ebdbb2;
+#wireplumber.sink {
+    background: @bg;
+    color: @fg;
     border-width: 2px;
     border-style: solid;
-    border-color: #ebdbb2;
+    border-color: @border;
     border-right: 0px;
     border-left: 0px;
     border-radius: 0px;
 }
 
-#pulseaudio.microphone {
-    background: rgba(40, 40, 40, 0.76);
-    color: #ebdbb2;
+#wireplumber.source {
+    background: @bg;
+    color: @fg;
     border-width: 2px;
     border-style: solid;
-    border-color: #ebdbb2;
+    border-color: @border;
     border-radius: 0px 0px 0px 0px;
     border-left: 0px;
     margin-right: 4px;
 }
 
-#battery {
-    background: rgba(40, 40, 40, 0.76);
-    color: #ebdbb2;
-    border-width: 2px;
-    border-style: solid;
-    border-color: #ebdbb2;
-    border-left: 0px;
-    border-right: 0px;
-    border-radius: 0px;
-    min-width: 18px;
-}
-
 #custom-weather {
-    background: rgba(40, 40, 40, 0.76);
-    color: #ebdbb2;
+    background: @bg;
+    color: @fg;
     border-radius: 0px 0px 0px 0px;
     border-width: 2px;
     border-style: solid;
-    border-color: #ebdbb2;
+    border-color: @border;
     border-right: 0px;
     margin-left: 10px;
     padding-right: 7px;
@@ -301,11 +271,11 @@
 }
 
 #idle_inhibitor {
-    background: rgba(40, 40, 40, 0.76);
-    color: #ebdbb2;
+    background: @bg;
+    color: @fg;
     border-width: 2px;
     border-style: solid;
-    border-color: #ebdbb2;
+    border-color: @border;
     border-left: 0px;
     border-right: 0px;
     border-radius: 0px;

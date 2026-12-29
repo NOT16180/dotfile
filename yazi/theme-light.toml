@@ -1,0 +1,333 @@
+# ~/.config/yazi/theme.toml
+# Thème Gruvbox Light complet pour Yazi
+
+# Palette de couleurs Gruvbox
+[flavor]
+use = ""
+
+# ===== MANAGER =====
+[mgr]
+cwd = { fg = "#665c54" }
+
+# Hovered (élément survolé)
+hovered = { fg = "#fbf1c7", bg = "#b57614" }
+preview_hovered = { underline = true }
+
+# Find (recherche)
+find_keyword = { fg = "#af3a03", italic = true }
+find_position = { fg = "#8f3f71", bg = "reset", italic = true }
+
+# Marker (marqueurs)
+marker_selected = { fg = "#79740e", bg = "#79740e" }
+marker_copied = { fg = "#b57614", bg = "#b57614" }
+marker_cut = { fg = "#9d0006", bg = "#9d0006" }
+
+# Tab (onglets)
+tab_active = { fg = "#fbf1c7", bg = "#076678" }
+tab_inactive = { fg = "#665c54", bg = "#ebdbb2" }
+tab_width = 1
+
+# Border (bordures)
+border_symbol = "│"
+border_style = { fg = "#bdae93" }
+
+# Highlighting (mise en évidence)
+syntect_theme = ""
+
+# ===== STATUS =====
+[status]
+separator_open = ""
+separator_close = ""
+separator_style = { fg = "#ebdbb2", bg = "#ebdbb2" }
+
+# Mode normal
+mode_normal = { fg = "#fbf1c7", bg = "#3c3836", bold = true }
+mode_select = { fg = "#f9f5d7", bg = "#79740e", bold = true }
+mode_unset = { fg = "#f9f5d7", bg = "#9d0006", bold = true }
+
+# Progress (barre de progression)
+progress_label = { fg = "#3c3836", bold = true }
+progress_normal = { fg = "#076678", bg = "#ebdbb2" }
+progress_error = { fg = "#9d0006", bg = "#ebdbb2" }
+
+# Permissions
+permissions_t = { fg = "#79740e" }
+permissions_r = { fg = "#b57614" }
+permissions_w = { fg = "#9d0006" }
+permissions_x = { fg = "#076678" }
+permissions_s = { fg = "#8f3f71" }
+
+# ===== INPUT =====
+[input]
+border = { fg = "#076678" }
+title = { fg = "#3c3836" }
+value = { fg = "#3c3836" }
+selected = { reversed = true }
+
+# ===== SELECT =====
+[select]
+border = { fg = "#076678" }
+active = { fg = "#8f3f71" }
+inactive = { fg = "#665c54" }
+
+# ===== TASKS =====
+[tasks]
+border = { fg = "#076678" }
+title = { fg = "#3c3836" }
+hovered = { underline = true }
+
+# ===== WHICH =====
+[which]
+mask = { bg = "#f9f5d7" }
+cand = { fg = "#076678" }
+rest = { fg = "#665c54" }
+desc = { fg = "#8f3f71" }
+separator = "  "
+separator_style = { fg = "#d5c4a1" }
+
+# ===== HELP =====
+[help]
+on = { fg = "#8f3f71" }
+exec = { fg = "#076678" }
+desc = { fg = "#665c54" }
+hovered = { bg = "#d5c4a1", bold = true }
+footer = { fg = "#f9f5d7", bg = "#665c54" }
+
+# ===== FILETYPE =====
+[filetype]
+
+rules = [
+	# Images
+	{ mime = "image/*", fg = "#8f3f71" },
+	
+	# Videos
+	{ mime = "video/*", fg = "#b57614" },
+	{ mime = "audio/*", fg = "#b57614" },
+	
+	# Archives
+	{ mime = "application/zip", fg = "#9d0006" },
+	{ mime = "application/gzip", fg = "#9d0006" },
+	{ mime = "application/x-tar", fg = "#9d0006" },
+	{ mime = "application/x-bzip", fg = "#9d0006" },
+	{ mime = "application/x-bzip2", fg = "#9d0006" },
+	{ mime = "application/x-7z-compressed", fg = "#9d0006" },
+	{ mime = "application/x-rar", fg = "#9d0006" },
+	
+	# Documents
+	{ mime = "application/pdf", fg = "#9d0006" },
+	{ mime = "application/msword", fg = "#076678" },
+	{ mime = "application/vnd.openxmlformats-officedocument.wordprocessingml.document", fg = "#076678" },
+	
+	# Spreadsheets
+	{ mime = "application/vnd.ms-excel", fg = "#79740e" },
+	{ mime = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", fg = "#79740e" },
+	
+	# Code
+	{ mime = "text/x-python", fg = "#b57614" },
+	{ mime = "text/x-script.python", fg = "#b57614" },
+	{ mime = "application/javascript", fg = "#b57614" },
+	{ mime = "text/javascript", fg = "#b57614" },
+	{ mime = "text/x-java", fg = "#9d0006" },
+	{ mime = "text/x-c", fg = "#076678" },
+	{ mime = "text/x-c++", fg = "#076678" },
+	{ mime = "text/x-rust", fg = "#af3a03" },
+	{ mime = "text/x-go", fg = "#076678" },
+	{ mime = "text/x-php", fg = "#8f3f71" },
+	{ mime = "text/x-ruby", fg = "#9d0006" },
+	
+	# Web
+	{ mime = "text/html", fg = "#af3a03" },
+	{ mime = "text/css", fg = "#076678" },
+	{ mime = "application/json", fg = "#b57614" },
+	{ mime = "application/xml", fg = "#79740e" },
+	{ mime = "text/xml", fg = "#79740e" },
+	
+	# Config files
+	{ mime = "text/x-yaml", fg = "#8f3f71" },
+	{ mime = "text/x-toml", fg = "#8f3f71" },
+	{ mime = "text/x-ini", fg = "#665c54" },
+	
+	# Text
+	{ mime = "text/*", fg = "#3c3836" },
+	
+	# Executables
+	{ mime = "application/x-executable", fg = "#79740e" },
+	{ mime = "application/x-sharedlib", fg = "#9d0006" },
+	
+	# System
+	{ mime = "inode/directory", fg = "#076678" },
+	{ mime = "inode/symlink", fg = "#427b58" },
+]
+
+# Extension-based rules (fallback)
+# Archives
+"*.zip" = { fg = "#9d0006" }
+"*.tar" = { fg = "#9d0006" }
+"*.gz" = { fg = "#9d0006" }
+"*.bz2" = { fg = "#9d0006" }
+"*.xz" = { fg = "#9d0006" }
+"*.7z" = { fg = "#9d0006" }
+"*.rar" = { fg = "#9d0006" }
+
+# Images
+"*.jpg" = { fg = "#8f3f71" }
+"*.jpeg" = { fg = "#8f3f71" }
+"*.png" = { fg = "#8f3f71" }
+"*.gif" = { fg = "#8f3f71" }
+"*.bmp" = { fg = "#8f3f71" }
+"*.ico" = { fg = "#8f3f71" }
+"*.svg" = { fg = "#8f3f71" }
+"*.webp" = { fg = "#8f3f71" }
+
+# Videos
+"*.mp4" = { fg = "#b57614" }
+"*.mkv" = { fg = "#b57614" }
+"*.avi" = { fg = "#b57614" }
+"*.mov" = { fg = "#b57614" }
+"*.wmv" = { fg = "#b57614" }
+"*.flv" = { fg = "#b57614" }
+"*.webm" = { fg = "#b57614" }
+
+# Audio
+"*.mp3" = { fg = "#b57614" }
+"*.flac" = { fg = "#b57614" }
+"*.wav" = { fg = "#b57614" }
+"*.ogg" = { fg = "#b57614" }
+"*.m4a" = { fg = "#b57614" }
+"*.aac" = { fg = "#b57614" }
+
+# Documents
+"*.pdf" = { fg = "#9d0006" }
+"*.doc" = { fg = "#076678" }
+"*.docx" = { fg = "#076678" }
+"*.odt" = { fg = "#076678" }
+"*.rtf" = { fg = "#076678" }
+
+# Spreadsheets
+"*.xls" = { fg = "#79740e" }
+"*.xlsx" = { fg = "#79740e" }
+"*.ods" = { fg = "#79740e" }
+"*.csv" = { fg = "#79740e" }
+
+# Presentations
+"*.ppt" = { fg = "#af3a03" }
+"*.pptx" = { fg = "#af3a03" }
+"*.odp" = { fg = "#af3a03" }
+
+# Programming languages
+"*.py" = { fg = "#b57614" }
+"*.js" = { fg = "#b57614" }
+"*.ts" = { fg = "#b57614" }
+"*.jsx" = { fg = "#b57614" }
+"*.tsx" = { fg = "#b57614" }
+"*.java" = { fg = "#9d0006" }
+"*.c" = { fg = "#076678" }
+"*.cpp" = { fg = "#076678" }
+"*.cc" = { fg = "#076678" }
+"*.cxx" = { fg = "#076678" }
+"*.h" = { fg = "#076678" }
+"*.hpp" = { fg = "#076678" }
+"*.rs" = { fg = "#af3a03" }
+"*.go" = { fg = "#076678" }
+"*.php" = { fg = "#8f3f71" }
+"*.rb" = { fg = "#9d0006" }
+"*.pl" = { fg = "#076678" }
+"*.sh" = { fg = "#79740e" }
+"*.bash" = { fg = "#79740e" }
+"*.zsh" = { fg = "#79740e" }
+"*.fish" = { fg = "#79740e" }
+
+# Web
+"*.html" = { fg = "#af3a03" }
+"*.htm" = { fg = "#af3a03" }
+"*.css" = { fg = "#076678" }
+"*.scss" = { fg = "#076678" }
+"*.sass" = { fg = "#076678" }
+"*.less" = { fg = "#076678" }
+
+# Data formats
+"*.json" = { fg = "#b57614" }
+"*.xml" = { fg = "#79740e" }
+"*.yaml" = { fg = "#8f3f71" }
+"*.yml" = { fg = "#8f3f71" }
+"*.toml" = { fg = "#8f3f71" }
+"*.ini" = { fg = "#665c54" }
+"*.cfg" = { fg = "#665c54" }
+"*.conf" = { fg = "#665c54" }
+
+# Text files
+"*.txt" = { fg = "#3c3836" }
+"*.md" = { fg = "#3c3836" }
+"*.rst" = { fg = "#3c3836" }
+"*.org" = { fg = "#3c3836" }
+
+# Logs
+"*.log" = { fg = "#665c54" }
+
+# Fonts
+"*.ttf" = { fg = "#8f3f71" }
+"*.otf" = { fg = "#8f3f71" }
+"*.woff" = { fg = "#8f3f71" }
+"*.woff2" = { fg = "#8f3f71" }
+
+# System files
+"Makefile" = { fg = "#af3a03" }
+"Dockerfile" = { fg = "#076678" }
+"README*" = { fg = "#b57614", bold = true }
+"LICENSE*" = { fg = "#665c54" }
+".gitignore" = { fg = "#665c54" }
+".gitmodules" = { fg = "#665c54" }
+".env" = { fg = "#b57614" }
+
+# Executables
+"*.exe" = { fg = "#79740e" }
+"*.msi" = { fg = "#79740e" }
+"*.deb" = { fg = "#79740e" }
+"*.rpm" = { fg = "#79740e" }
+"*.pkg" = { fg = "#79740e" }
+"*.dmg" = { fg = "#79740e" }
+"*.app" = { fg = "#79740e" }
+
+# Directories (special)
+"/" = { fg = "#076678", bold = true }
+"*/" = { fg = "#076678" }
+
+# ===== ICONS =====
+[icon]
+# Répertoires
+"Desktop/" = "🖥️"
+"Documents/" = "📄"
+"Downloads/" = "⬇️"
+"Music/" = "🎵"
+"Pictures/" = "🖼️"
+"Videos/" = "🎬"
+"Projects/" = "💻"
+".config/" = "⚙️"
+".git/" = ""
+"node_modules/" = ""
+
+# Extensions de fichiers
+"*.rs" = ""
+"*.py" = ""
+"*.js" = ""
+"*.ts" = ""
+"*.json" = ""
+"*.toml" = ""
+"*.yaml" = ""
+"*.yml" = ""
+"*.html" = ""
+"*.css" = ""
+"*.md" = ""
+"*.txt" = "📄"
+"*.pdf" = ""
+"*.zip" = ""
+"*.tar" = ""
+"*.gz" = ""
+
+# Fichiers spéciaux
+"Cargo.toml" = ""
+"package.json" = ""
+"Dockerfile" = ""
+"README.md" = ""
+"LICENSE" = ""
+".gitignore" = ""

@@ -38,7 +38,13 @@ return {
                     prepend_args = { "-i", "4" },
                 },
                 ocamlformat = {
-                    prepend_args = { "--indent=4" },
+                    prepend_args = {
+                        "--enable-outside-detected-project",
+                        "--let-binding-indent=4",
+                        "--function-indent=4",
+                        "--cases-exp-indent=4",
+                        "--module-indent=4",
+                    },
                 },
                 php_cs_fixer = {
                     args = { "fix", "--config", os.getenv("HOME") .. "/.php-cs-fixer.dist.php", "$FILENAME" },

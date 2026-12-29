@@ -62,4 +62,4 @@
 [urgency_critical]
     background = "#282828EB"
     foreground = "#EBDBB2"
-    frame_color = "#FB4943"
+    frame_color = "#FB4934"
